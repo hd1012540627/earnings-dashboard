@@ -1,0 +1,59 @@
+name: 更新財報資料（標普 500＋台灣 50）
+
+on:
+  schedule:
+    # 每個交易日跑一次背景檢查（GitHub cron 用 UTC，啟動常延遲 5–30 分鐘）：
+    # 記錄誰公布了、保存未公布公司的共識（營收 Surprise 要用），並判斷本季是否全數公布 → 定稿並開 Issue 通知。
+    # 台北 06:30 = 美股剛收盤、台股前一天已收盤；台灣 50 的月營收也在這次一起抓。
+    # 每天跑一次也讓 Supabase 免費專案保持活動，不會因 7 天沒活動被自動暫停。
+    - cron: "30 22 * * 1-5"   # 台北 06:30（週二～週六）／美東 17:30（冬令）
+  workflow_dispatch: {}        # Actions 頁面可手動按 Run workflow
+
+permissions:
+  contents: read
+  actions: write               # 只用來讓排程不被 GitHub 停用（見最後一步）
+  issues: write                # 財報季定稿時開 Issue（GitHub 會寄信通知你）
+
+concurrency:
+  group: earnings-etl
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: etl/requirements.txt
+
+      - run: pip install -r etl/requirements.txt
+
+      - name: 檢查 Secrets
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          if [ -z "$SUPABASE_URL" ] || [ -z "$SUPABASE_SERVICE_ROLE_KEY" ]; then
+            echo "::error::請到 Settings → Secrets and variables → Actions 新增 SUPABASE_URL 與 SUPABASE_SERVICE_ROLE_KEY"
+            exit 1
+          fi
+
+      - name: 執行 ETL（yfinance → Supabase）
+        run: python etl/update.py   # 預設兩個指數都跑：--universe sp500,tw50
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          GITHUB_TOKEN: ${{ github.token }}   # 定稿通知用（開 Issue）
+
+      # 公開 repo 連續 60 天沒有活動時，GitHub 會自動停用排程。每次執行時重新啟用一次，避免停擺。
+      - name: 保持排程啟用
+        if: always()
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/update.yml/enable"

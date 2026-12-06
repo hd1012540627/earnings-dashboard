@@ -1,0 +1,682 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>標普 500 財報季</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  color-scheme:light dark;
+  --bg:light-dark(#ffffff,#0f1513);
+  --head:light-dark(#eef4f1,#18221e);
+  --line:light-dark(#dde6e2,#2a3632);
+  --ink:light-dark(#18211d,#e5ebe8);
+  --muted:light-dark(#6a7671,#95a39d);
+  --green:light-dark(#1f7a55,#4cc08c);
+  --red:light-dark(#c8453f,#f2837c);
+  --beat:light-dark(#237a57,#2f9e70);
+  --meet:light-dark(#cdd5d1,#55615c);
+  --miss:light-dark(#dc716c,#cf625d);
+  --rate:light-dark(#7fb0e2,#5b90c7);
+  --sel:light-dark(#e3f1ea,#1c2c26);
+  --hover:light-dark(#f4f8f6,#151e1b);
+  --pos:35,132,93;--neg:214,84,84;
+}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1600px;margin:0 auto;padding:clamp(20px,3vw,40px) max(2.5vw,16px) 48px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;flex-wrap:wrap}
+h1{font-size:clamp(28px,3.4vw,42px);line-height:1.1;margin:0;font-weight:900;letter-spacing:.01em}
+h1 .dot{color:var(--green)}
+.sub{color:var(--muted);margin:14px 0 0;font-size:15px}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:4px 6px 4px 14px;font-size:14px;color:var(--muted);background:var(--bg)}
+.pill select{font:inherit;color:var(--ink);background:transparent;border:0;padding:6px 4px;cursor:pointer;font-weight:500}
+.bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:20px 0 14px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:inherit;font-size:14px;border:0;background:transparent;color:var(--muted);padding:8px 14px;cursor:pointer;min-height:38px}
+.seg button.on{background:var(--head);color:var(--ink);font-weight:700}
+.btn{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:8px 14px;cursor:pointer;min-height:38px}
+.btn:hover,.seg button:hover{background:var(--hover)}
+.upd{color:var(--muted);font-size:13px;margin-left:auto}
+.upd i{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--green);margin-right:6px;vertical-align:1px}
+.err{background:light-dark(#fdecea,#3a1a18);color:var(--red);border-radius:8px;padding:10px 14px;margin:10px 0;display:none}
+.card{border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:0 12px;white-space:nowrap}
+th{font-weight:500;color:var(--muted);font-size:14px}
+thead th{background:var(--head)}
+th[data-k]{cursor:pointer;user-select:none}
+th[data-k]::after{content:"↕";margin-left:6px;opacity:.55;font-size:12px}
+th[data-k].asc::after{content:"↑";opacity:1;color:var(--green)}
+th[data-k].desc::after{content:"↓";opacity:1;color:var(--green)}
+.l{text-align:left}
+/* 板塊表 */
+.sum{min-width:1080px}
+.sum thead tr.g th{height:48px;border-bottom:1px solid var(--line);border-left:1px solid var(--line);font-weight:700;color:var(--ink);opacity:.75}
+.sum thead tr:last-child th{height:70px;text-align:right;white-space:normal;line-height:1.3;font-size:13.5px;border-bottom:1px solid var(--line);border-left:1px solid var(--line)}
+.sum thead th:first-child{border-left:0}
+.sum thead th.l{text-align:left}
+.sum tbody tr{height:68px;border-bottom:1px solid var(--line);cursor:pointer}
+.sum tbody tr:last-child{border-bottom:0}
+.sum tbody tr:hover{filter:brightness(.98)}
+.sum td,.sum tbody th{border-left:1px solid var(--line);text-align:right}
+.sum tbody th{text-align:left;font-weight:700;color:var(--ink);font-size:15px;border-left:0;min-width:150px;position:sticky;left:0;background:var(--bg);z-index:1}
+.sum tbody th .cnt{font-weight:400;color:var(--muted);margin-left:4px}
+.sum tr.all{background:light-dark(#f4f9f6,#131c18)}
+.sum tr.all th{background:light-dark(#f4f9f6,#131c18)}
+.sum tr.on th,.sum tr.on{background:var(--sel)}
+.sum tr.subr{height:50px;font-size:14px}
+.sum tr.subr th{font-weight:500;padding-left:34px;font-size:14px;white-space:normal;line-height:1.3}
+.sum tr.subr.on th{color:var(--green)}
+.sum tr.jump{height:48px;cursor:default}
+.sum tr.jump td{text-align:left;border-left:0}
+.sum th .caret{display:inline-block;width:14px;color:var(--muted);font-weight:400;transition:transform .15s}
+.sum tr.open th .caret{transform:rotate(90deg)}
+.rate{width:1%}
+.meter{display:inline-block;width:64px;height:8px;border-radius:4px;background:var(--line);vertical-align:middle;margin-right:12px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--rate);border-radius:4px}
+.eps{width:230px;min-width:200px;text-align:left!important}
+.stk{display:flex;height:14px;border-radius:7px;overflow:hidden;background:var(--line)}
+.stk i{display:block;height:100%}
+.stk .b{background:var(--beat)}.stk .m{background:var(--meet)}.stk .x{background:var(--miss)}
+.stl{display:flex;justify-content:space-between;font-size:13px;margin-top:5px;color:var(--muted)}
+.stl .gb{color:var(--green)}.stl .gx{color:var(--red)}
+.leg{font-size:12px;margin-top:2px}.leg .gb{color:var(--green)}.leg .gx{color:var(--red)}
+.h{font-weight:500;color:var(--ink)}
+.na{color:var(--muted)}
+.linkbtn{font:inherit;font-size:14px;color:var(--green);background:none;border:0;cursor:pointer;padding:8px 0;font-weight:700}
+/* 公司表 */
+.co{margin-top:40px;scroll-margin-top:16px}
+.cohead{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+h2{font-size:24px;margin:0;font-weight:900}
+.chip{display:inline-flex;align-items:center;gap:6px;background:var(--sel);color:var(--green);border-radius:999px;padding:4px 6px 4px 12px;font-size:14px;font-weight:500}
+.chip button{border:0;background:transparent;color:inherit;cursor:pointer;font-size:16px;line-height:1;padding:2px 6px}
+.filters{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 12px;align-items:center}
+.filters input,.filters select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-height:42px}
+.filters input{width:220px}
+.filters select{max-width:260px}
+.filters .cnt{color:var(--muted);font-size:14px;margin-left:auto}
+input:focus-visible,select:focus-visible,button:focus-visible,tr:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.list{min-width:1100px}
+.list thead th{height:52px;text-align:right;border-bottom:1px solid var(--line)}
+.list thead th.l{text-align:left}
+.list td{height:54px;border-bottom:1px solid var(--line);text-align:right;font-size:15px}
+.list tbody tr:last-child td{border-bottom:0}
+.list tbody tr:hover{background:var(--hover)}
+.list td.l{text-align:left}
+.list a{color:var(--green);text-decoration:none;font-weight:500}
+.list a:hover{text-decoration:underline}
+.list .nm{max-width:340px;overflow:hidden;text-overflow:ellipsis}
+.list small{display:block;color:var(--muted);font-size:12px;line-height:1.2}
+.list .up{color:var(--green)}.list .dn{color:var(--red)}
+.list .tag{font-weight:500}
+.list .tag.beat{color:var(--green)}.list .tag.miss{color:var(--red)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+[hidden]{display:none!important}
+.uni{margin-bottom:18px}
+.uni button{font-size:15px;padding:8px 18px}
+.sum tbody th small{display:block;font-weight:400;color:var(--muted);font-size:12px;line-height:1.2;margin-top:2px}
+.sum tr.subr th small{display:none}
+.mrhead{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.mrhead .pill{margin-left:auto}
+.mrs{min-width:860px;margin-top:16px}
+.mrs tbody tr{cursor:pointer}
+.mrs tbody tr.all{background:light-dark(#f4f9f6,#131c18)}
+.mrs tbody tr.all td:first-child{font-weight:700}
+.mrs tbody tr.on{background:var(--sel)}
+.mrs td.h{font-weight:500}
+.note{color:var(--muted);font-size:13px;line-height:1.7;margin:14px 2px 0;max-width:1200px}
+@media (max-width:600px){.filters input,.filters select{flex:1 1 140px;width:auto}.filters .cnt{margin-left:0;width:100%}.upd{margin-left:0;width:100%}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div>
+      <div class="seg uni" role="tablist" aria-label="指數">
+        <button type="button" role="tab" data-u="sp500" class="on">標普 500</button>
+        <button type="button" role="tab" data-u="tw50">台灣 50</button>
+      </div>
+      <h1 id="title">標普 500 財報季總覽<span class="dot">.</span></h1>
+      <p class="sub" id="sub">載入中…</p>
+    </div>
+    <label class="pill"><span id="src">Supabase</span> ·
+      <select id="season" aria-label="財報季"></select>
+    </label>
+  </header>
+
+  <div class="bar">
+    <div class="seg" id="pxSeg" role="group" aria-label="財報後股價口徑">
+      <button type="button" data-px="price_return" class="on">股價</button>
+      <button type="button" data-px="excess_return" id="pxEx">超額（減 S&amp;P 500）</button>
+    </div>
+    <div class="seg" id="tsmcSeg" role="group" aria-label="台積電" hidden>
+      <button type="button" data-ex="0" class="on">含台積電</button>
+      <button type="button" data-ex="1">不含台積電</button>
+    </div>
+    <a class="btn" id="mrJump" href="#mr" hidden style="text-decoration:none">月營收 ↓</a>
+    <button type="button" class="btn" id="reload">重新整理</button>
+    <span class="upd" id="upd"></span>
+  </div>
+  <div class="err" id="err"></div>
+
+  <section class="card scroll" aria-label="板塊總覽">
+    <table class="sum" id="sum">
+      <thead>
+        <tr class="g">
+          <th rowspan="2" class="l" data-k="name">板塊</th>
+          <th colspan="2">公布與 EPS 結果</th>
+          <th colspan="2">本季 Surprise</th>
+          <th colspan="4">本季年增</th>
+          <th colspan="3">財報後股價</th>
+        </tr>
+        <tr>
+          <th data-k="rate">公布率</th>
+          <th data-k="beat">EPS 結果<div class="leg"><span class="gb">超預期</span>　符合　<span class="gx">低於預期</span></div></th>
+          <th data-k="surpRev">營收</th>
+          <th data-k="surpEps">獲利</th>
+          <th data-k="yoyRev">營收已公布</th>
+          <th data-k="yoyEps">獲利已公布</th>
+          <th data-k="yoyRevE">營收含預估</th>
+          <th data-k="yoyEpsE">獲利含預估</th>
+          <th data-k="pxBeat">超預期</th>
+          <th data-k="pxMeet">符合</th>
+          <th data-k="pxMiss">低於預期</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+  <p class="note" id="note"></p>
+  <template id="noteUS">點任一板塊展開 GICS 子產業，下方公司表會同步篩選；再點一次收合。EPS 結果的長條由左到右是超預期、符合、低於預期，三段加起來是 100%（實際 EPS 與四捨五入到美分的共識相同才算符合）。Surprise 與已公布年增只算已公布公司，獲利以 EPS × 流通股數加總；含預估的年增把未公布公司換成最新共識。股價是公告前最後一個未受影響的收盤，到消化公告後第 2 個交易日；超額 = 同期間減去 S&amp;P 500。同公司多股權（GOOGL/GOOG 等）彙總只算一次。EPS Surprise 超過 ±100% 的公司（多半是 Yahoo 的實際 EPS 含一次性損益，例如持股評價利益）不計入獲利的 Surprise 與年增加總，Beat/Miss 比例照算，個股表會標示「未計入獲利加總」。營收 Surprise 需要公布前的營收共識，Yahoo 不提供歷史值，所以系統每次更新時保存未公布公司的共識、公布後凍結比較；系統上線前就已公布的公司這欄是「—」。Surprise／年增的格子若不到一半公司有資料就顯示「—」（游標移上去可看覆蓋率）：例如系統上線時回補的 2026Q2，Yahoo 損益表只保留最近 5 季，多數公司查不到去年同季營收。來源 Yahoo Finance（yfinance）。</template>
+  <template id="noteTW">台灣 50 依元大台灣 50（0050）最新持股，產業別用證交所分類，依持股權重排序；點任一產業，下方公司表會同步篩選。台積電約占 0050 六成，可切換「不含台積電」看其餘 49 檔。EPS 結果以新台幣 0.01 元比較。Surprise 與已公布年增只算已公布公司，獲利以 EPS × 流通股數加總；含預估的年增把未公布公司換成最新共識。營收年增優先用公開資訊觀測站的月營收加總（與 Yahoo 季營收差距 3% 內才採用；金控等口徑不同的改用 Yahoo 損益表）。股價是公告前最後一個未受影響的收盤，到消化公告後第 2 個交易日（台股 13:30 收盤後公布從隔天算起；Yahoo 只有日期、沒有時間的公告，窗口涵蓋公告當天與隔天）；超額 = 同期間減去加權指數。EPS Surprise 超過 ±100% 的公司不計入獲利加總。營收 Surprise 需要公布前的共識快照，系統上線前已公布的公司這欄是「—」；不到一半公司有資料的格子也顯示「—」（游標移上去可看覆蓋率）。Yahoo 完全沒有資料的公司（例如部分金控）顯示未公布，不影響定稿。來源 Yahoo Finance（yfinance）、證交所、公開資訊觀測站。</template>
+
+  <section class="co" id="co">
+    <div class="cohead"><h2 id="coTitle">個別公司</h2><span id="chips"></span></div>
+    <div class="filters">
+      <input id="q" type="search" placeholder="搜尋代碼或公司" aria-label="搜尋代碼或公司">
+      <select id="fSector" aria-label="板塊"></select>
+      <select id="fSub" aria-label="子產業"></select>
+      <select id="fStatus" aria-label="公布狀態">
+        <option value="">全部狀態</option><option value="reported">已公布</option><option value="upcoming">未公布</option>
+      </select>
+      <select id="fEps" aria-label="EPS 結果">
+        <option value="">EPS：全部</option><option value="beat">EPS Beat</option><option value="meet">EPS Meet</option><option value="miss">EPS Miss</option>
+      </select>
+      <select id="fRev" aria-label="營收結果">
+        <option value="">營收：全部</option><option value="beat">營收 Beat</option><option value="miss">營收 Miss</option><option value="na">營收無共識</option>
+      </select>
+      <span class="cnt" id="cnt"></span>
+    </div>
+    <div class="card scroll">
+      <table class="list" id="list">
+        <thead><tr id="lhead"></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="co" id="mr" hidden>
+    <div class="mrhead"><h2>月營收</h2><span id="mrChips"></span>
+      <label class="pill">資料年月 · <select id="ym" aria-label="資料年月"></select></label>
+    </div>
+    <div class="card scroll">
+      <table class="list mrs" id="mrSum">
+        <thead><tr id="mrSumHead"></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <div class="filters">
+      <input id="mrQ" type="search" placeholder="搜尋代碼或公司" aria-label="搜尋月營收公司">
+      <span class="cnt" id="mrCnt"></span>
+    </div>
+    <div class="card scroll">
+      <table class="list" id="mrList">
+        <thead><tr id="mrHead"></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note">單位：億元（新台幣）。來源：證交所開放資料（最新月份）、公開資訊觀測站（歷史月份）。上市公司每月 10 日前公布上月營收，每天更新時抓最新月份。產業列的月增、年增以加總後的營收計算；點產業可篩選下方公司。</p>
+  </section>
+</main>
+<script src="config.js"></script>
+<script>
+{
+const CFG = Object.assign({}, window.DASHBOARD_CONFIG || {});
+const ORDER_US = ['通訊服務','非必需消費','必需消費','能源','金融','醫療保健','工業','資訊科技','原物料','房地產','公用事業'];
+const UNI = {
+  sp500: { name: '標普 500', tz: 'America/New_York', market: '美股', bench: 'S&amp;P 500', order: ORDER_US, sub: true, monthly: false, secLabel: '板塊' },
+  tw50: { name: '台灣 50', tz: 'Asia/Taipei', market: '台股', bench: '加權指數', order: null, sub: false, monthly: true, secLabel: '產業' },
+};
+const TSMC = '2330.TW';
+const $ = s => document.querySelector(s);
+const $$ = s => document.querySelectorAll(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TIMING = { BMO: '盤前', AMC: '盤後', DMH: '盤中' };
+const fmtDay = Object.fromEntries(Object.entries(UNI).map(([u, x]) => [u, new Intl.DateTimeFormat('zh-TW', { timeZone: x.tz, month: '2-digit', day: '2-digit' })]));
+const fmtStamp = new Intl.DateTimeFormat('zh-TW', { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false });
+const code = t => t.replace(/\.TW$/, '');
+
+/* ── 資料來源：Supabase REST，或本機 data/*.json ── */
+const useSb = !!(CFG.supabaseUrl && CFG.supabaseAnonKey) && !new URLSearchParams(location.search).has('local');  // ?local 強制讀本機 JSON
+const sb = async path => {
+  const r = await fetch(`${CFG.supabaseUrl.replace(/\/$/, '')}/rest/v1/${path}`,
+    { headers: { apikey: CFG.supabaseAnonKey, ...(CFG.supabaseAnonKey.startsWith('eyJ') ? { Authorization: `Bearer ${CFG.supabaseAnonKey}` } : {}) }, cache: 'no-store' });
+  if (!r.ok) throw new Error(`Supabase ${r.status}：${(await r.text()).slice(0, 200)}`);
+  return r.json();
+};
+const jsonCache = new Map();
+const local = name => {
+  if (!jsonCache.has(name)) jsonCache.set(name, fetch(`data/${name}.json`, { cache: 'no-store' }).then(r => {
+    if (!r.ok) throw new Error(`讀不到 data/${name}.json（${r.status}）`);
+    return r.json();
+  }));
+  return jsonCache.get(name);
+};
+const api = useSb ? {
+  seasons: u => sb(`seasons?select=*&universe=eq.${u}&order=season.desc`),
+  companies: () => sb('companies?select=ticker,name,market,sector_zh,sub_industry'),
+  earnings: (u, s) => sb(`earnings?select=*&universe=eq.${u}&season=eq.${encodeURIComponent(s)}`),
+  lastRun: u => sb(`refresh_log?select=id,status,started_at,finished_at&universe=eq.${u}&order=id.desc&limit=1`).then(r => r[0] || null),
+  members: u => sb(`index_members?select=ticker,weight&universe=eq.${u}&in_index=is.true`),
+  monthly: since => sb(`monthly_revenue?select=*&ym=gte.${since}&order=ym.desc`),
+} : {
+  seasons: u => local('seasons').then(r => r.filter(x => x.universe === u).sort((a, b) => b.season.localeCompare(a.season))),
+  companies: () => local('companies'),
+  earnings: (u, s) => local('earnings').then(r => r.filter(x => x.universe === u && x.season === s)),
+  lastRun: u => local('refresh_log').then(r => r.filter(x => x.universe === u).pop() || null).catch(() => null),
+  members: u => local('index_members').then(r => r.filter(x => x.universe === u && x.in_index)),
+  monthly: since => local('monthly_revenue').then(r => r.filter(x => x.ym >= since)).catch(() => []),
+};
+
+const S = {
+  u: location.hash === '#tw50' ? 'tw50' : 'sp500',
+  seasons: [], season: null, pinned: {}, comp: new Map(), all: [], rows: [], px: 'price_return', exT: false,
+  sumSort: { k: null, dir: -1 }, listSort: { k: 'eps_surprise_pct', dir: -1 },
+  sector: null, sub: null, q: '', status: '', eps: '', rev: '', run: null,
+  mr: { all: [], yms: [], ym: null, sector: null, q: '', sumSort: { k: null, dir: -1 }, sort: { k: 'weight', dir: -1 } },
+};
+const U = () => UNI[S.u];
+const exTsmc = rs => S.exT && S.u === 'tw50' ? rs.filter(r => r.ticker !== TSMC) : rs;
+
+/* ── 計算 ── */
+const ok = v => v != null && Number.isFinite(v);
+const mul = (a, b) => ok(a) && ok(b) ? a * b : null;
+const growth = (a, b) => ok(a) && ok(b) && b !== 0 ? (a - b) / Math.abs(b) : null;
+const sumOf = (rs, k) => rs.reduce((s, r) => s + (ok(r[k]) ? r[k] : 0), 0);
+function ratio(list, fa, fb) {
+  let a = 0, b = 0, k = 0;
+  for (const r of list) { const x = fa(r), y = fb(r); if (!ok(x) || !ok(y)) continue; a += x; b += y; k++; }
+  return k && b ? (a - b) / Math.abs(b) : null;
+}
+// EPS Surprise 超過 ±100%：多半是 Yahoo 的實際 EPS 含一次性損益，不計入獲利加總（Beat/Miss 比例照算）
+const OUTLIER = 1;
+const isOutlier = r => ok(r.eps_surprise_pct) && Math.abs(r.eps_surprise_pct) > OUTLIER;
+const mean = xs => { const v = xs.filter(ok); return v.length ? v.reduce((s, x) => s + x, 0) / v.length : null; };
+function agg(rows) {
+  const n = rows.length, rep = rows.filter(r => r.status === 'reported'), res = rep.filter(r => r.eps_result);
+  const share = k => res.length ? res.filter(r => r.eps_result === k).length / res.length : null;
+  const cur = (r, a, e) => r.status === 'reported' ? r[a] : r[e];
+  const px = k => mean(rep.filter(r => r.eps_result === k).map(r => r[S.px]));
+  const repE = rep.filter(r => !isOutlier(r)), rowsE = rows.filter(r => !isOutlier(r));
+  const cov = (list, fa, fb) => list.length ? list.filter(r => ok(fa(r)) && ok(fb(r))).length / list.length : null;
+  const earn = r => mul(r.eps_actual, r.shares);
+  return {
+    cov: {  // 有資料的公司比例；不到一半就不顯示加總，避免以偏概全
+      surpRev: cov(rep, r => r.rev_actual, r => r.rev_estimate), surpEps: cov(repE, earn, r => mul(r.eps_estimate, r.shares)),
+      yoyRev: cov(rep, r => r.rev_actual, r => r.rev_year_ago), yoyEps: cov(repE, earn, r => mul(r.eps_year_ago, r.shares)),
+      yoyRevE: cov(rows, r => cur(r, 'rev_actual', 'rev_estimate'), r => r.rev_year_ago),
+      yoyEpsE: cov(rowsE, r => mul(cur(r, 'eps_actual', 'eps_estimate'), r.shares), r => mul(r.eps_year_ago, r.shares)),
+    },
+    n, w: sumOf(rows, 'weight'), reported: rep.length, nRes: res.length, rate: n ? rep.length / n : null,
+    beat: share('beat'), meet: share('meet'), miss: share('miss'),
+    surpRev: ratio(rep, r => r.rev_actual, r => r.rev_estimate),
+    surpEps: ratio(repE, r => mul(r.eps_actual, r.shares), r => mul(r.eps_estimate, r.shares)),
+    yoyRev: ratio(rep, r => r.rev_actual, r => r.rev_year_ago),
+    yoyEps: ratio(repE, r => mul(r.eps_actual, r.shares), r => mul(r.eps_year_ago, r.shares)),
+    yoyRevE: ratio(rows, r => cur(r, 'rev_actual', 'rev_estimate'), r => r.rev_year_ago),
+    yoyEpsE: ratio(rowsE, r => mul(cur(r, 'eps_actual', 'eps_estimate'), r.shares), r => mul(r.eps_year_ago, r.shares)),
+    pxBeat: px('beat'), pxMeet: px('meet'), pxMiss: px('miss'),
+  };
+}
+
+/* ── 格式 ── */
+const pct = (v, sign = true) => ok(v) ? `${sign && v > 0 ? '+' : ''}${(v * 100).toFixed(1)}%` : '—';
+const wt = v => ok(v) ? `${v.toFixed(2)}%` : '—';
+const yi = v => ok(v) ? (v / 1e5).toLocaleString('zh-TW', { maximumFractionDigits: Math.abs(v / 1e5) < 100 ? 1 : 0 }) : '—';  // 千元 → 億元
+function heat(v, scale) {
+  if (!ok(v)) return '';
+  const a = Math.min(Math.abs(v) / scale, 1) * 0.5 + 0.06;
+  return `background:rgba(var(--${v >= 0 ? 'pos' : 'neg'}),${a.toFixed(3)})`;
+}
+const SCALE = { surpRev: .08, surpEps: .1, yoyRev: .4, yoyEps: .6, yoyRevE: .4, yoyEpsE: .6, pxBeat: .08, pxMeet: .08, pxMiss: .08 };
+const HEAT_KEYS = Object.keys(SCALE);
+const MIN_COV = .5;
+const signed = v => `<span class="${ok(v) && v > 0 ? 'up' : ok(v) && v < 0 ? 'dn' : 'na'}">${pct(v)}</span>`;
+const tag = v => v ? `<span class="tag ${v}">${v[0].toUpperCase() + v.slice(1)}</span>` : '<span class="na">—</span>';
+const markSort = (sel, sort) => $$(`${sel} th[data-k]`).forEach(th => {
+  th.classList.toggle('asc', th.dataset.k === sort.k && sort.dir === 1);
+  th.classList.toggle('desc', th.dataset.k === sort.k && sort.dir === -1);
+});
+function cmp(a, b, dir) {
+  if ((a == null) !== (b == null)) return a == null ? 1 : -1;
+  if (a == null) return 0;
+  return typeof a === 'string' ? dir * a.localeCompare(b, 'zh-Hant') : dir * (a - b);
+}
+const nextSort = (s, k, strKeys) => {
+  const str = strKeys.includes(k);
+  if (s.k !== k) return { k, dir: str ? 1 : -1 };
+  if (s.dir === (str ? 1 : -1)) return { k, dir: -s.dir };
+  return { k: null, dir: -1 };
+};
+
+/* ── 板塊表 ── */
+function sumRow(label, a, cls, data) {
+  const bar = a.nRes ? `<div class="stk"><i class="b" style="width:${a.beat * 100}%"></i><i class="m" style="width:${a.meet * 100}%"></i><i class="x" style="width:${a.miss * 100}%"></i></div>
+    <div class="stl"><span class="gb">${pct(a.beat, false)}</span><span>${pct(a.meet, false)}</span><span class="gx">${pct(a.miss, false)}</span></div>` : '<span class="na">尚無公布</span>';
+  const w = S.u === 'tw50' ? `<small>權重 ${a.w.toFixed(1)}%</small>` : '';
+  return `<tr class="${cls}" tabindex="0" ${data}>
+    <th scope="row">${label}<span class="cnt">${a.n}</span>${w}</th>
+    <td class="rate"><span class="meter"><i style="width:${(a.rate || 0) * 100}%"></i></span>${pct(a.rate, false)}</td>
+    <td class="eps">${bar}</td>
+    ${HEAT_KEYS.map(k => {
+      const c = a.cov[k], low = c != null && c < MIN_COV;
+      const tip = c != null ? ` title="${Math.round(c * 100)}% 的公司有資料${low ? '，不足一半不顯示' : ''}"` : '';
+      return low ? `<td class="h na"${tip}>—</td>` : `<td class="h" style="${heat(a[k], SCALE[k])}"${tip}>${pct(a[k])}</td>`;
+    }).join('')}
+  </tr>`;
+}
+function defaultOrder(x, y) {
+  const o = U().order;
+  if (o) return (o.indexOf(x.name) + 99) % 99 - (o.indexOf(y.name) + 99) % 99 || x.name.localeCompare(y.name, 'zh-Hant');
+  return y.a.w - x.a.w || x.name.localeCompare(y.name, 'zh-Hant');  // 台灣 50：依權重
+}
+function sorted(groups) {
+  const { k, dir } = S.sumSort;
+  if (!k) return groups.sort(defaultOrder);
+  if (k === 'name') return groups.sort((x, y) => dir * x.name.localeCompare(y.name, 'zh-Hant'));
+  return groups.sort((x, y) => cmp(x.a[k], y.a[k], dir));
+}
+function group(rows, key) {
+  const m = new Map();
+  for (const r of rows) { const g = r[key] || '其他'; if (!m.has(g)) m.set(g, []); m.get(g).push(r); }
+  return [...m].map(([name, rs]) => ({ name, a: agg(rs) }));
+}
+function renderSum() {
+  const prim = S.rows.filter(r => r.is_primary);
+  const label = U().name + (S.exT && S.u === 'tw50' ? '（不含台積電）' : '');
+  let html = sumRow(label, agg(prim), `all${S.sector ? '' : ' on'}`, 'data-all="1"');
+  for (const g of sorted(group(prim, 'sector_zh'))) {
+    const open = g.name === S.sector;
+    html += sumRow(`<span class="caret">›</span>${esc(g.name)}`, g.a, `sec${open ? ' on open' : ''}`, `data-sector="${esc(g.name)}"`);
+    if (!open) continue;
+    if (U().sub) for (const s of sorted(group(prim.filter(r => r.sector_zh === g.name), 'sub_industry')))
+      html += sumRow(esc(s.name), s.a, `subr${s.name === S.sub ? ' on' : ''}`, `data-sub="${esc(s.name)}"`);
+    html += `<tr class="jump"><td colspan="12"><button type="button" class="linkbtn" data-jump="1">看 ${esc(g.name)} ${S.rows.filter(r => r.sector_zh === g.name).length} 檔個股明細 ↓</button></td></tr>`;
+  }
+  $('#sum tbody').innerHTML = html;
+  $('#sum th[data-k="name"]').textContent = U().secLabel;
+  markSort('#sum', S.sumSort);
+}
+
+/* ── 公司表 ── */
+const lcols = () => [
+  { k: 'ticker', t: '代碼', l: 1 }, { k: 'name', t: '公司', l: 1 }, { k: 'sector_zh', t: U().secLabel, l: 1 },
+  ...(S.u === 'tw50' ? [{ k: 'weight', t: '權重' }] : []),
+  { k: 'report_at', t: '公布', l: 1 }, { k: 'eps_result', t: 'EPS', l: 1 }, { k: 'eps_surprise_pct', t: 'EPS Surprise' },
+  { k: 'rev_result', t: '營收', l: 1 }, { k: 'rev_surprise_pct', t: '營收 Surprise' },
+  { k: 'yoy_rev', t: '營收年增' }, { k: 'yoy_eps', t: 'EPS 年增' }, { k: 'price_return', t: '股價' }, { k: 'excess_return', t: '超額' },
+];
+const RANK = { beat: 3, meet: 2, miss: 1 };
+const sortVal = (r, k) => k === 'eps_result' || k === 'rev_result' ? RANK[r[k]] ?? null
+  : k === 'report_at' ? (r.report_at ? Date.parse(r.report_at) : null) : r[k];
+function filtered() {
+  const q = S.q.trim().toLowerCase();
+  return S.rows.filter(r => (!S.sector || r.sector_zh === S.sector) && (!S.sub || r.sub_industry === S.sub)
+    && (!S.status || r.status === S.status) && (!S.eps || r.eps_result === S.eps)
+    && (!S.rev || (S.rev === 'na' ? r.status === 'reported' && !r.rev_result : r.rev_result === S.rev))
+    && (!q || r.ticker.toLowerCase().includes(q) || (r.name || '').toLowerCase().includes(q)));
+}
+function renderList() {
+  const { k, dir } = S.listSort, cols = lcols(), tw = S.u === 'tw50';
+  const rows = filtered().sort((x, y) => cmp(sortVal(x, k), sortVal(y, k), dir) || x.ticker.localeCompare(y.ticker));
+  $('#lhead').innerHTML = cols.map(c => `<th class="${c.l ? 'l' : ''}" data-k="${c.k}">${c.t}</th>`).join('');
+  markSort('#list', S.listSort);
+  $('#list tbody').innerHTML = rows.length ? rows.map(r => {
+    const when = r.report_at ? `${fmtDay[S.u].format(new Date(r.report_at))}${TIMING[r.report_timing] ? ' ' + TIMING[r.report_timing] : ''}` : '日期未定';
+    return `<tr>
+      <td class="l"><a href="https://finance.yahoo.com/quote/${encodeURIComponent(r.ticker)}" target="_blank" rel="noopener">${esc(code(r.ticker))}</a></td>
+      <td class="l"><div class="nm">${esc(r.name)}</div>${r.sub_industry ? `<small>${esc(r.sub_industry)}</small>` : ''}</td>
+      <td class="l">${esc(r.sector_zh)}</td>
+      ${tw ? `<td>${wt(r.weight)}</td>` : ''}
+      <td class="l">${r.status === 'reported' ? '已公布' : '<span class="na">未公布</span>'}<small>${esc(when)}</small></td>
+      <td class="l">${tag(r.eps_result)}</td><td>${signed(r.eps_surprise_pct)}${isOutlier(r) ? '<small>未計入獲利加總</small>' : ''}</td>
+      <td class="l">${tag(r.rev_result)}</td><td>${signed(r.rev_surprise_pct)}</td>
+      <td>${signed(r.yoy_rev)}</td><td>${signed(r.yoy_eps)}</td>
+      <td>${signed(r.price_return)}</td><td>${signed(r.excess_return)}</td>
+    </tr>`;
+  }).join('') : `<tr><td colspan="${cols.length}" class="empty">沒有符合條件的公司</td></tr>`;
+  $('#cnt').textContent = `顯示 ${rows.length} / ${S.rows.length} 檔`;
+  $('#coTitle').textContent = S.sub || S.sector || '個別公司';
+  $('#chips').innerHTML = S.sector ? `<span class="chip">${esc(S.sub ? `${S.sector} › ${S.sub}` : S.sector)}<button type="button" data-clear="1" aria-label="清除板塊篩選">×</button></span>` : '';
+}
+function renderFilters() {
+  const groups = group(S.rows.filter(r => r.is_primary), 'sector_zh').sort(defaultOrder);
+  $('#fSector').innerHTML = `<option value="">全部${U().secLabel}</option>` + groups.map(g => `<option${g.name === S.sector ? ' selected' : ''}>${esc(g.name)}</option>`).join('');
+  $('#fSector').setAttribute('aria-label', U().secLabel);
+  const subs = [...new Set(S.rows.filter(r => !S.sector || r.sector_zh === S.sector).map(r => r.sub_industry))].filter(Boolean).sort();
+  $('#fSub').innerHTML = `<option value="">全部子產業</option>` + subs.map(s => `<option${s === S.sub ? ' selected' : ''}>${esc(s)}</option>`).join('');
+  $('#fSub').hidden = !U().sub;
+}
+function renderHead() {
+  const u = U(), s = S.seasons.find(x => x.season === S.season) || {};
+  const prim = S.rows.filter(r => r.is_primary), rep = prim.filter(r => r.status === 'reported').length;
+  document.title = `${u.name} 財報季`;
+  $('#title').innerHTML = `${u.name} 財報季總覽<span class="dot">.</span>`;
+  $$('.uni button').forEach(b => b.classList.toggle('on', b.dataset.u === S.u));
+  $$('.uni button').forEach(b => b.setAttribute('aria-selected', b.dataset.u === S.u));
+  $('#pxEx').innerHTML = `超額（減 ${u.bench}）`;
+  $('#tsmcSeg').hidden = S.u !== 'tw50';
+  $('#mrJump').hidden = $('#mr').hidden = !u.monthly;
+  $('#note').innerHTML = $(S.u === 'tw50' ? '#noteTW' : '#noteUS').innerHTML;
+  $('#sub').textContent = `財季結束月份 ${s.label || '—'}。價格截至 ${s.price_as_of || '—'} ${u.market}收盤。${prim.length} 家公司，已公布 ${rep}/${prim.length}。`
+    + (s.status === 'complete' ? '本季已全數公布並定稿。' : '本季尚未全數公布，數字仍會變動，全數公布後自動定稿。');
+  $('#season').innerHTML = S.seasons.map(x => `<option value="${esc(x.season)}"${x.season === S.season ? ' selected' : ''}>${esc(x.season)}${x.status === 'complete' ? '' : ' · 進行中（未定稿）'}</option>`).join('');
+  $('#src').textContent = useSb ? 'Supabase' : '本機 JSON';
+  const r = S.run;
+  $('#upd').innerHTML = r ? `<i style="${r.status === 'error' ? 'background:var(--red)' : ''}"></i>資料更新 ${esc(fmtStamp.format(new Date(r.finished_at || r.started_at)))}${r.status === 'error' ? '（上次更新失敗）' : ''}` : '';
+}
+
+/* ── 月營收（台灣 50） ── */
+const MR_SUM = [
+  { k: 'name', t: '產業', l: 1 }, { k: 'n', t: '家數' }, { k: 'w', t: '權重' }, { k: 'rev', t: '當月營收（億）' },
+  { k: 'mom', t: '月增' }, { k: 'yoy', t: '年增' }, { k: 'cum', t: '累計營收（億）' }, { k: 'cumYoy', t: '累計年增' },
+];
+const MR_COLS = [
+  { k: 'ticker', t: '代碼', l: 1 }, { k: 'name', t: '公司', l: 1 }, { k: 'sector_zh', t: '產業', l: 1 }, { k: 'weight', t: '權重' },
+  { k: 'revenue', t: '當月營收（億）' }, { k: 'mom_pct', t: '月增' }, { k: 'yoy_pct', t: '年增' },
+  { k: 'cum_revenue', t: '累計營收（億）' }, { k: 'cum_yoy_pct', t: '累計年增' }, { k: 'note', t: '備註', l: 1 },
+];
+const MR_SCALE = { mom: .2, yoy: .4, cumYoy: .4 };
+const mrRows = () => exTsmc(S.mr.all.filter(r => r.ym === S.mr.ym));
+function mrAgg(name, rs) {
+  const g = (a, b) => { const v = ratio(rs, r => r[a], r => r[b]); return v; };
+  return { name, n: rs.length, w: sumOf(rs, 'weight'), rev: sumOf(rs, 'revenue'), cum: sumOf(rs, 'cum_revenue'),
+    mom: g('revenue', 'revenue_prev_month'), yoy: g('revenue', 'revenue_last_year'), cumYoy: g('cum_revenue', 'cum_last_year') };
+}
+function mrSumRow(a, cls, data) {
+  return `<tr class="${cls}" tabindex="0" ${data}>
+    <td class="l">${esc(a.name)}</td><td>${a.n}</td><td>${a.w.toFixed(1)}%</td><td>${yi(a.rev)}</td>
+    ${['mom', 'yoy'].map(k => `<td class="h" style="${heat(a[k], MR_SCALE[k])}">${pct(a[k])}</td>`).join('')}
+    <td>${yi(a.cum)}</td><td class="h" style="${heat(a.cumYoy, MR_SCALE.cumYoy)}">${pct(a.cumYoy)}</td>
+  </tr>`;
+}
+function renderMr() {
+  if (!U().monthly) return;
+  const ym = S.mr.ym, rs = mrRows();
+  $('#ym').innerHTML = S.mr.yms.length ? S.mr.yms.map(x => `<option value="${x}"${x === ym ? ' selected' : ''}>${x.slice(0, 4)} 年 ${+x.slice(5, 7)} 月</option>`).join('') : '<option>尚無資料</option>';
+  // 產業彙總
+  const m = new Map();
+  for (const r of rs) { const k = r.sector_zh || '其他'; if (!m.has(k)) m.set(k, []); m.get(k).push(r); }
+  let groups = [...m].map(([k, v]) => mrAgg(k, v));
+  const ss = S.mr.sumSort;
+  groups.sort(ss.k ? (x, y) => cmp(x[ss.k], y[ss.k], ss.dir) : (x, y) => y.w - x.w);
+  const total = mrAgg(U().name + (S.exT ? '（不含台積電）' : ''), rs);
+  $('#mrSumHead').innerHTML = MR_SUM.map(c => `<th class="${c.l ? 'l' : ''}" data-k="${c.k}">${c.t}</th>`).join('');
+  markSort('#mrSum', ss);
+  $('#mrSum tbody').innerHTML = rs.length ? mrSumRow(total, `all${S.mr.sector ? '' : ' on'}`, 'data-all="1"')
+    + groups.map(g => mrSumRow(g, g.name === S.mr.sector ? 'on' : '', `data-sector="${esc(g.name)}"`)).join('')
+    : `<tr><td colspan="${MR_SUM.length}" class="empty">尚無月營收資料</td></tr>`;
+  // 個股
+  const q = S.mr.q.trim().toLowerCase(), { k, dir } = S.mr.sort;
+  const list = rs.filter(r => (!S.mr.sector || r.sector_zh === S.mr.sector) && (!q || r.ticker.toLowerCase().includes(q) || (r.name || '').toLowerCase().includes(q)))
+    .sort((x, y) => cmp(x[k], y[k], dir) || x.ticker.localeCompare(y.ticker));
+  $('#mrHead').innerHTML = MR_COLS.map(c => `<th class="${c.l ? 'l' : ''}" data-k="${c.k}">${c.t}</th>`).join('');
+  markSort('#mrList', S.mr.sort);
+  $('#mrList tbody').innerHTML = list.length ? list.map(r => `<tr>
+    <td class="l"><a href="https://finance.yahoo.com/quote/${encodeURIComponent(r.ticker)}" target="_blank" rel="noopener">${esc(code(r.ticker))}</a></td>
+    <td class="l"><div class="nm">${esc(r.name)}</div></td><td class="l">${esc(r.sector_zh)}</td><td>${wt(r.weight)}</td>
+    <td>${yi(r.revenue)}</td><td>${signed(r.mom_pct)}</td><td>${signed(r.yoy_pct)}</td>
+    <td>${yi(r.cum_revenue)}</td><td>${signed(r.cum_yoy_pct)}</td>
+    <td class="l"><div class="nm" style="max-width:280px;white-space:normal;font-size:13px;color:var(--muted)">${esc(r.note || '')}</div></td>
+  </tr>`).join('') : `<tr><td colspan="${MR_COLS.length}" class="empty">沒有符合條件的公司</td></tr>`;
+  $('#mrCnt').textContent = `顯示 ${list.length} / ${rs.length} 家`;
+  $('#mrChips').innerHTML = S.mr.sector ? `<span class="chip">${esc(S.mr.sector)}<button type="button" data-clear="1" aria-label="清除產業篩選">×</button></span>` : '';
+}
+
+const render = () => { renderHead(); renderSum(); renderFilters(); renderList(); renderMr(); };
+const applyView = () => { S.rows = exTsmc(S.all); };
+
+/* ── 載入 ── */
+function pickSeason(list) {  // 預設：最新一個已全數公布（定稿）的季別
+  return (list.find(x => x.status === 'complete') || list.find(x => x.reported > 0) || list[0] || {}).season;
+}
+const sinceYm = () => { const d = new Date(); d.setMonth(d.getMonth() - 14); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; };
+let seq = 0;
+async function load() {
+  const u = S.u, my = ++seq;
+  try {
+    const [seasons, comps, run, members, monthly] = await Promise.all([
+      api.seasons(u), S.comp.size ? null : api.companies(), api.lastRun(u),
+      UNI[u].monthly ? api.members(u) : null, UNI[u].monthly ? api.monthly(sinceYm()) : null]);
+    if (my !== seq) return;
+    if (comps) S.comp = new Map(comps.map(c => [c.ticker, c]));
+    S.seasons = seasons; S.run = run;
+    S.season = seasons.some(x => x.season === S.pinned[u]) ? S.pinned[u] : pickSeason(seasons);
+    if (!S.season) throw new Error('資料庫還沒有任何季別，請先執行 ETL。');
+    const rows = await api.earnings(u, S.season);
+    if (my !== seq) return;
+    S.all = rows.filter(r => S.comp.has(r.ticker)).map(r => {
+      const c = S.comp.get(r.ticker), rep = r.status === 'reported';
+      return { ...r, name: c.name, sector_zh: c.sector_zh, sub_industry: c.sub_industry, is_primary: r.is_primary !== false,
+        yoy_rev: rep ? growth(r.rev_actual, r.rev_year_ago) : null, yoy_eps: rep ? growth(r.eps_actual, r.eps_year_ago) : null };
+    });
+    if (members) {
+      const w = new Map(members.map(m => [m.ticker, m.weight]));
+      S.mr.all = (monthly || []).filter(r => w.has(r.ticker) && S.comp.has(r.ticker)).map(r => {
+        const c = S.comp.get(r.ticker);
+        return { ...r, name: c.name, sector_zh: c.sector_zh, weight: w.get(r.ticker) };
+      });
+      S.mr.yms = [...new Set(S.mr.all.map(r => r.ym))].sort().reverse();
+      if (!S.mr.yms.includes(S.mr.ym)) S.mr.ym = S.mr.yms[0] || null;
+    }
+    applyView();
+    $('#err').style.display = 'none';
+    render();
+  } catch (e) {
+    if (my !== seq) return;
+    $('#err').textContent = `載入失敗：${e.message}`;
+    $('#err').style.display = 'block';
+    $('#sub').textContent = '';
+  }
+}
+
+/* ── 事件 ── */
+function setSector(sec, sub = null) { S.sector = sec; S.sub = sub; render(); }
+function setUniverse(u) {
+  if (u === S.u) return;
+  S.u = u; S.sector = S.sub = null; S.q = ''; $('#q').value = '';
+  S.sumSort = { k: null, dir: -1 };
+  S.listSort = u === 'tw50' ? { k: 'weight', dir: -1 } : { k: 'eps_surprise_pct', dir: -1 };
+  history.replaceState(null, '', `#${u}`);
+  S.all = S.rows = []; renderHead(); renderSum(); renderList();
+  $('#sub').textContent = '載入中…';
+  load();
+}
+$$('.uni button').forEach(b => b.addEventListener('click', () => setUniverse(b.dataset.u)));
+$('#sum tbody').addEventListener('click', e => {
+  if (e.target.closest('[data-jump]')) return $('#co').scrollIntoView({ behavior: 'smooth' });
+  const tr = e.target.closest('tr'); if (!tr) return;
+  if (tr.dataset.all) setSector(null);
+  else if (tr.dataset.sector) setSector(S.sector === tr.dataset.sector ? null : tr.dataset.sector);
+  else if (tr.dataset.sub) setSector(S.sector, S.sub === tr.dataset.sub ? null : tr.dataset.sub);
+});
+for (const sel of ['#sum tbody', '#mrSum tbody'])
+  $(sel).addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.target.closest('tr')?.click(); } });
+$('#sum thead').addEventListener('click', e => {
+  const th = e.target.closest('th[data-k]'); if (!th) return;
+  S.sumSort = nextSort(S.sumSort, th.dataset.k, ['name']);
+  renderSum();
+});
+$('#list thead').addEventListener('click', e => {
+  const th = e.target.closest('th[data-k]'); if (!th) return;
+  const k = th.dataset.k, str = ['ticker', 'name', 'sector_zh'].includes(k);
+  S.listSort = S.listSort.k === k ? { k, dir: -S.listSort.dir } : { k, dir: str ? 1 : -1 };
+  renderList();
+});
+$('#chips').addEventListener('click', e => { if (e.target.closest('[data-clear]')) setSector(null); });
+$('#q').addEventListener('input', e => { S.q = e.target.value; renderList(); });
+$('#fSector').addEventListener('change', e => setSector(e.target.value || null));
+$('#fSub').addEventListener('change', e => {
+  const sub = e.target.value || null;
+  const sec = sub ? S.rows.find(r => r.sub_industry === sub)?.sector_zh : S.sector;
+  setSector(sec, sub);
+});
+for (const [id, key] of [['#fStatus', 'status'], ['#fEps', 'eps'], ['#fRev', 'rev']])
+  $(id).addEventListener('change', e => { S[key] = e.target.value; renderList(); });
+$('#season').addEventListener('change', e => { S.pinned[S.u] = e.target.value; S.sector = S.sub = null; load(); });
+$$('#pxSeg button').forEach(b => b.addEventListener('click', () => {
+  S.px = b.dataset.px;
+  $$('#pxSeg button').forEach(x => x.classList.toggle('on', x === b));
+  renderSum();
+}));
+$$('#tsmcSeg button').forEach(b => b.addEventListener('click', () => {
+  S.exT = b.dataset.ex === '1';
+  $$('#tsmcSeg button').forEach(x => x.classList.toggle('on', x === b));
+  applyView(); render();
+}));
+$('#reload').addEventListener('click', () => { jsonCache.clear(); S.comp = new Map(); load(); });
+// 月營收
+$('#ym').addEventListener('change', e => { S.mr.ym = e.target.value; renderMr(); });
+$('#mrSum tbody').addEventListener('click', e => {
+  const tr = e.target.closest('tr'); if (!tr) return;
+  S.mr.sector = tr.dataset.all || S.mr.sector === tr.dataset.sector ? null : tr.dataset.sector || null;
+  renderMr();
+});
+$('#mrSum thead').addEventListener('click', e => {
+  const th = e.target.closest('th[data-k]'); if (!th) return;
+  S.mr.sumSort = nextSort(S.mr.sumSort, th.dataset.k, ['name']);
+  renderMr();
+});
+$('#mrList thead').addEventListener('click', e => {
+  const th = e.target.closest('th[data-k]'); if (!th) return;
+  const k = th.dataset.k, str = ['ticker', 'name', 'sector_zh', 'note'].includes(k);
+  S.mr.sort = S.mr.sort.k === k ? { k, dir: -S.mr.sort.dir } : { k, dir: str ? 1 : -1 };
+  renderMr();
+});
+$('#mrChips').addEventListener('click', e => { if (e.target.closest('[data-clear]')) { S.mr.sector = null; renderMr(); } });
+$('#mrQ').addEventListener('input', e => { S.mr.q = e.target.value; renderMr(); });
+window.addEventListener('hashchange', () => { const u = location.hash.slice(1); if (UNI[u]) setUniverse(u); });
+if (S.u === 'tw50') S.listSort = { k: 'weight', dir: -1 };
+load();
+}
+</script>
+</body>
+</html>
